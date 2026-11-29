@@ -3,22 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>museiidev</title>
+<title>museiidev - Arch 在线演示</title>
 <style>
-body { font-family: system-ui, sans-serif; margin: 0; padding: 48px 20px; background: #f6f8fa; color: #1f2328; text-align: center; }
-main { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #d0d7de; border-radius: 12px; padding: 40px 32px; }
-h1 { margin-top: 0; }
-.button { display: inline-block; margin: 16px 0; padding: 12px 24px; background: #0969da; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; }
-.button:hover { background: #0550ae; }
-a { color: #0969da; }
+body{font-family:system-ui,sans-serif;margin:0;padding:32px 16px;background:#f6f8fa;color:#1f2328;}
+main{max-width:960px;margin:0 auto;background:#fff;border:1px solid #d0d7de;border-radius:12px;padding:32px;}
+h1{margin-top:0;}
+label{display:block;margin:16px 0 6px;font-weight:600;}
+input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d0d7de;border-radius:8px;font-size:16px;}
+button{margin:20px 0;padding:12px 24px;background:#0969da;color:#fff;border:0;border-radius:8px;font-size:16px;cursor:pointer;}
+button:hover{background:#0550ae;}
+.note{color:#57606a;}
+iframe{width:100%;height:640px;border:1px solid #d0d7de;border-radius:8px;background:#000;}
+a{color:#0969da;}
 </style>
 </head>
 <body>
 <main>
 <h1>museiidev</h1>
-<p>这里是 arch-cftbox 项目的简单介绍页，用于学习与练习。</p>
-<a class="button" href="https://copy.sh/v86/?profile=archlinux&amp;relay_url=fetch&amp;net_device_type=virtio" target="_blank" rel="noopener">打开在线演示</a>
+<p>这里是 arch-cftbox 项目的简单介绍页，用于学习与练习。点击下方按钮，即可在本页加载 Arch 系统。</p>
+<form id="v86-form">
+<label for="domain">Domain</label>
+<input id="domain" name="domain" type="text" value="" placeholder="" autocomplete="off">
+<label for="tunnel-token">Tunnel Token</label>
+<input id="tunnel-token" name="tunnel-token" type="password" value="" placeholder="" autocomplete="off">
+<p class="note">提示：Domain 与 Tunnel Token 仅在本地浏览器中输入，不会保存到仓库，也不会上传或写入本页。</p>
+<button id="load-v86" type="submit">加载 Arch 系统</button>
+</form>
+<p id="status" class="note" aria-live="polite"></p>
+<iframe id="v86" title="Arch 系统" src="about:blank" hidden></iframe>
 <p><a href="arch-cftbox/README.md">查看 arch-cftbox 说明（README.md）</a></p>
 </main>
+<script>
+document.getElementById('v86-form').addEventListener('submit', function (event) {
+  event.preventDefault();
+  var frame = document.getElementById('v86');
+  frame.src = 'https://copy.sh/v86/?profile=archlinux&relay_url=fetch&net_device_type=virtio';
+  frame.hidden = false;
+  document.getElementById('status').textContent = '正在加载 Arch 系统……';
+});
+</script>
 </body>
 </html>

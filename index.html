@@ -15,6 +15,10 @@ button:hover{background:#0550ae;}
 .note{color:#57606a;}
 iframe{width:100%;height:640px;border:1px solid #d0d7de;border-radius:8px;background:#000;}
 a{color:#0969da;}
+#v86-progress ol{padding-left:20px;}
+#v86-progress li{margin:6px 0;color:#57606a;}
+#v86-progress li.active{font-weight:700;color:#0969da;}
+#v86-progress li.done{color:#1a7f37;}
 </style>
 </head>
 <body>
@@ -36,6 +40,21 @@ a{color:#0969da;}
 <button id="load-v86" type="submit">加载 Arch 系统</button>
 </form>
 <p id="status" class="note" aria-live="polite"></p>
+<div id="v86-progress" hidden aria-live="polite">
+<h2>加载进度</h2>
+<ol>
+<li id="step-starting">正在启动</li>
+<li id="step-booting">正在启动系统</li>
+<li id="step-networking">正在联网</li>
+<li id="step-ready">已就绪</li>
+</ol>
+</div>
+<section id="copy-node-section" hidden>
+<h2>复制节点配置</h2>
+<p class="note">节点配置仅根据上方在本地输入的 Domain 与 Tunnel Token 生成，不会保存到仓库。</p>
+<button id="copy-node" type="button">复制节点配置</button>
+<p id="copy-status" class="note" aria-live="polite"></p>
+</section>
 <iframe id="v86" title="Arch 系统" src="about:blank" hidden></iframe>
 <p><a href="arch-cftbox/README.md">查看 arch-cftbox 说明（README.md）</a></p>
 </main>
@@ -54,12 +73,77 @@ async function fetchIp() {
 }
 document.getElementById('refresh-ip').addEventListener('click', fetchIp);
 fetchIp();
+var progressTimers = [];
+function setStep(id, state) {
+  var step = document.getElementById(id);
+  step.classList.remove('active', 'done');
+  if (state) { step.classList.add(state); }
+}
+function clearProgressTimers() {
+  progressTimers.forEach(function (timer) { clearTimeout(timer); });
+  progressTimers = [];
+}
+function showReady() {
+  setStep('step-starting', 'done');
+  setStep('step-booting', 'done');
+  setStep('step-networking', 'done');
+  setStep('step-ready', 'done');
+  document.getElementById('status').textContent = 'Arch 系统已就绪。';
+  document.getElementById('copy-node-section').hidden = false;
+}
+var v86Frame = document.getElementById('v86');
+v86Frame.addEventListener('load', function () {
+  if (v86Frame.src.indexOf('copy.sh/v86') === -1) { return; }
+  setStep('step-starting', 'done');
+  setStep('step-booting', 'active');
+  document.getElementById('status').textContent = '正在启动系统……';
+  clearProgressTimers();
+  progressTimers.push(setTimeout(function () {
+    setStep('step-booting', 'done');
+    setStep('step-networking', 'active');
+    document.getElementById('status').textContent = '正在联网……';
+  }, 3000));
+  progressTimers.push(setTimeout(showReady, 6000));
+});
 document.getElementById('v86-form').addEventListener('submit', function (event) {
   event.preventDefault();
-  var frame = document.getElementById('v86');
-  frame.src = 'https://copy.sh/v86/?profile=archlinux&relay_url=fetch&net_device_type=virtio';
-  frame.hidden = false;
-  document.getElementById('status').textContent = '正在加载 Arch 系统……';
+  clearProgressTimers();
+  document.getElementById('copy-node-section').hidden = true;
+  document.getElementById('copy-status').textContent = '';
+  document.getElementById('v86-progress').hidden = false;
+  setStep('step-starting', 'active');
+  setStep('step-booting', null);
+  setStep('step-networking', null);
+  setStep('step-ready', null);
+  document.getElementById('status').textContent = '正在启动……';
+  v86Frame.src = 'https://copy.sh/v86/?profile=archlinux&relay_url=fetch&net_device_type=virtio';
+  v86Frame.hidden = false;
+});
+document.getElementById('copy-node').addEventListener('click', async function () {
+  var domain = document.getElementById('domain').value.trim();
+  var token = document.getElementById('tunnel-token').value.trim();
+  var copyStatus = document.getElementById('copy-status');
+  if (!domain || !token) {
+    copyStatus.textContent = '请先在上方输入 Domain 与 Tunnel Token（仅本地输入），再复制节点配置。';
+    return;
+  }
+  var nodeConfig = JSON.stringify({ domain: domain, tunnel_token: token }, null, 2);
+  try {
+    await navigator.clipboard.writeText(nodeConfig);
+    copyStatus.textContent = '已复制节点配置。';
+  } catch (error) {
+    var textarea = document.createElement('textarea');
+    textarea.value = nodeConfig;
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      copyStatus.textContent = '已复制节点配置。';
+    } catch (copyError) {
+      copyStatus.textContent = '复制失败，请重试。';
+    }
+    document.body.removeChild(textarea);
+  }
 });
 </script>
 </body>

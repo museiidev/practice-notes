@@ -21,6 +21,12 @@ a{color:#0969da;}
 <main>
 <h1>museiidev</h1>
 <p>这里是 arch-cftbox 项目的简单介绍页，用于学习与练习。点击下方按钮，即可在本页加载 Arch 系统。</p>
+<section id="ip-info">
+<h2>当前 IP 信息</h2>
+<p>当前 IP：<span id="current-ip">正在获取……</span></p>
+<button id="refresh-ip" type="button">刷新 IP</button>
+<p class="note">本页在浏览器中直接请求 https://api.ipify.org?format=json 获取当前 IP，仅在页面上显示，不会保存到仓库。</p>
+</section>
 <form id="v86-form">
 <label for="domain">Domain</label>
 <input id="domain" name="domain" type="text" value="" placeholder="" autocomplete="off">
@@ -34,6 +40,20 @@ a{color:#0969da;}
 <p><a href="arch-cftbox/README.md">查看 arch-cftbox 说明（README.md）</a></p>
 </main>
 <script>
+async function fetchIp() {
+  var ipElement = document.getElementById('current-ip');
+  ipElement.textContent = '正在获取……';
+  try {
+    var response = await fetch('https://api.ipify.org?format=json');
+    if (!response.ok) { throw new Error('请求失败'); }
+    var data = await response.json();
+    ipElement.textContent = data.ip || '未获取到 IP';
+  } catch (error) {
+    ipElement.textContent = '获取失败，请点击“刷新 IP”重试。';
+  }
+}
+document.getElementById('refresh-ip').addEventListener('click', fetchIp);
+fetchIp();
 document.getElementById('v86-form').addEventListener('submit', function (event) {
   event.preventDefault();
   var frame = document.getElementById('v86');

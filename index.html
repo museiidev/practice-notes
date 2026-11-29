@@ -3,148 +3,660 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>museiidev - Arch 在线演示</title>
+<title>museiidev - Arch 在线演示（v86）</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;padding:32px 16px;background:#f6f8fa;color:#1f2328;}
-main{max-width:960px;margin:0 auto;background:#fff;border:1px solid #d0d7de;border-radius:12px;padding:32px;}
-h1{margin-top:0;}
-label{display:block;margin:16px 0 6px;font-weight:600;}
-input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d0d7de;border-radius:8px;font-size:16px;}
-button{margin:20px 0;padding:12px 24px;background:#0969da;color:#fff;border:0;border-radius:8px;font-size:16px;cursor:pointer;}
-button:hover{background:#0550ae;}
-.note{color:#57606a;}
-iframe{width:100%;height:640px;border:1px solid #d0d7de;border-radius:8px;background:#000;}
-a{color:#0969da;}
-#v86-progress ol{padding-left:20px;}
-#v86-progress li{margin:6px 0;color:#57606a;}
-#v86-progress li.active{font-weight:700;color:#0969da;}
-#v86-progress li.done{color:#1a7f37;}
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --border: #d0d7de;
+  --text: #1f2328;
+  --muted: #57606a;
+  --accent: #0969da;
+  --accent-hover: #0550ae;
+  --ok: #1a7f37;
+  --ok-bg: #dafbe1;
+  --warn: #9a6700;
+  --warn-bg: #fff8c5;
+  --err: #cf222e;
+  --err-bg: #ffebe9;
+  --code-bg: #f6f8fa;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 28px 16px 48px;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 32px;
+}
+h1 { margin: 0 0 8px; font-size: 28px; }
+h2 { margin: 24px 0 12px; font-size: 18px; }
+section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #eaeef2; }
+section:first-of-type { border-top: 0; padding-top: 0; }
+label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 14px; }
+input[type="text"], input[type="password"], input[type="url"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  background: #fff;
+}
+input:focus { outline: 2px solid rgba(9, 105, 218, 0.25); border-color: var(--accent); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+button {
+  padding: 10px 18px;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: var(--accent-hover); }
+button.secondary {
+  background: #f6f8fa;
+  color: var(--text);
+  border-color: var(--border);
+}
+button.secondary:hover { background: #eaeef2; }
+button.success { background: var(--ok); }
+button.success:hover { background: #116329; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+.note { color: var(--muted); font-size: 13px; margin: 8px 0; }
+.banner {
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 12px 0;
+  border: 1px solid transparent;
+}
+.banner.info { background: #ddf4ff; border-color: #54aeff66; color: #0550ae; }
+.banner.warn { background: var(--warn-bg); border-color: #d4a72c66; color: var(--warn); }
+.banner.ok { background: var(--ok-bg); border-color: #4ac26b66; color: var(--ok); }
+.banner.err { background: var(--err-bg); border-color: #ff818266; color: var(--err); }
+.mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+}
+.mode-card {
+  flex: 1 1 280px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  background: #fff;
+}
+.mode-card.selected {
+  border-color: var(--accent);
+  background: #f0f7ff;
+}
+.mode-card input { margin-right: 8px; }
+.mode-title { font-weight: 700; font-size: 14px; }
+.mode-desc { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.ip-pill {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+#v86-progress ol { padding-left: 20px; margin: 10px 0; }
+#v86-progress li { margin: 8px 0; color: var(--muted); }
+#v86-progress li.active { font-weight: 700; color: var(--accent); }
+#v86-progress li.waiting { font-weight: 700; color: var(--warn); }
+#v86-progress li.done { font-weight: 600; color: var(--ok); }
+#v86-progress li.error { font-weight: 700; color: var(--err); }
+.cmd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.cmd-item code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+.cmd-item button { padding: 5px 10px; font-size: 12px; }
+iframe#v86-iframe {
+  width: 100%;
+  height: 640px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #000;
+  margin-top: 14px;
+}
+#v86-screen-container {
+  width: 100%;
+  min-height: 440px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #000;
+  color: #e6edf3;
+  overflow: auto;
+  margin-top: 14px;
+  padding: 8px;
+}
+#v86-screen-container div {
+  font: 14px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre;
+}
+#serial-log {
+  margin-top: 10px;
+  background: #0d1117;
+  color: #c9d1d9;
+  border-radius: 8px;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+details {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #fafbfc;
+}
+summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
-<h1>museiidev</h1>
-<p>这里是 arch-cftbox 项目的简单介绍页，用于学习与练习。点击下方按钮，即可在本页加载 Arch 系统。</p>
-<section id="ip-info">
-<h2>当前 IP 信息</h2>
-<p>当前 IP：<span id="current-ip">正在获取……</span></p>
-<button id="refresh-ip" type="button">刷新 IP</button>
-<p class="note">本页在浏览器中直接请求 https://api.ipify.org?format=json 获取当前 IP，仅在页面上显示，不会保存到仓库。</p>
-</section>
-<form id="v86-form">
-<label for="domain">Domain</label>
-<input id="domain" name="domain" type="text" value="" placeholder="" autocomplete="off">
-<label for="tunnel-token">Tunnel Token</label>
-<input id="tunnel-token" name="tunnel-token" type="password" value="" placeholder="" autocomplete="off">
-<p class="note">提示：Domain 与 Tunnel Token 仅在本地浏览器中输入，不会保存到仓库，也不会上传或写入本页。</p>
-<button id="load-v86" type="submit">加载 Arch 系统</button>
-</form>
-<p id="status" class="note" aria-live="polite"></p>
-<div id="v86-progress" hidden aria-live="polite">
-<h2>加载进度</h2>
-<ol>
-<li id="step-starting">正在启动</li>
-<li id="step-booting">正在启动系统</li>
-<li id="step-networking">正在联网</li>
-<li id="step-ready">已就绪</li>
-</ol>
-</div>
-<section id="copy-node-section" hidden>
-<h2>复制节点配置</h2>
-<p class="note">节点配置仅根据上方在本地输入的 Domain 与 Tunnel Token 生成，不会保存到仓库。</p>
-<button id="copy-node" type="button">复制节点配置</button>
-<p id="copy-status" class="note" aria-live="polite"></p>
-</section>
-<iframe id="v86" title="Arch 系统" src="about:blank" hidden></iframe>
-<p><a href="arch-cftbox/README.md">查看 arch-cftbox 说明（README.md）</a></p>
+  <h1>museiidev · Arch v86</h1>
+  <p class="note">arch-cftbox 学习与练习页。支持在浏览器中以 <code>relay_url=fetch&amp;net_device_type=virtio</code> 启动 Arch Linux，使虚拟机 HTTP 出口与当前浏览器出口一致。</p>
+
+  <section id="ip-info">
+    <h2>当前浏览器出口 IP</h2>
+    <p>
+      当前 IP：<span id="current-ip" class="ip-pill">正在获取……</span>
+      <span id="guest-ip-wrap" hidden> &nbsp;|&nbsp; 虚拟机检测 IP：<span id="guest-ip" class="ip-pill">--</span></span>
+    </p>
+    <div class="btn-row">
+      <button id="refresh-ip" type="button" class="secondary">刷新 IP</button>
+    </div>
+    <p class="note">本页直接请求 <code>https://api.ipify.org?format=json</code>，仅在本地显示，不会保存到仓库。</p>
+  </section>
+
+  <section id="launcher">
+    <h2>启动配置</h2>
+    <form id="v86-form">
+      <div class="mode-switch" role="radiogroup" aria-label="v86 加载模式">
+        <label class="mode-card selected" id="card-iframe">
+          <input type="radio" name="v86-mode" value="iframe" checked>
+          <span class="mode-title">托管模式（copy.sh/v86 iframe，开箱即用）</span>
+          <div class="mode-desc">无需自托管镜像，出口走 <code>relay_url=fetch</code>。因浏览器同源策略，页面仅检测容器加载，Arch 启动完成后需手动确认（不再使用假定时器）。</div>
+        </label>
+        <label class="mode-card" id="card-selfhost">
+          <input type="radio" name="v86-mode" value="selfhost">
+          <span class="mode-title">自托管模式（libv86.js，真实自动检测）</span>
+          <div class="mode-desc">直接实例化 <code>new V86()</code>，监听 <code>emulator-ready</code> 与 <code>serial0-output-byte</code> 串口提示符，自动执行 <code>./networking.sh</code> 并核对真实启动状态。</div>
+        </label>
+      </div>
+
+      <div id="selfhost-fields" hidden>
+        <div class="banner info">
+          自托管模式需要支持 CORS 的静态资源地址（<code>copy.sh</code> 会拦截跨站镜像热链）。填写你的托管地址后，页面会通过串口输出真实检测 Arch 启动与联网状态。
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="libv86-url">libv86.js 地址</label>
+            <input id="libv86-url" type="url" placeholder="https://your-cdn.example.com/v86/libv86.js" autocomplete="off">
+          </div>
+          <div>
+            <label for="wasm-url">v86.wasm 地址</label>
+            <input id="wasm-url" type="url" placeholder="https://your-cdn.example.com/v86/v86.wasm" autocomplete="off">
+          </div>
+          <div>
+            <label for="bios-url">seabios.bin 地址</label>
+            <input id="bios-url" type="url" placeholder="https://your-cdn.example.com/v86/seabios.bin" autocomplete="off">
+          </div>
+          <div>
+            <label for="vgabios-url">vgabios.bin 地址</label>
+            <input id="vgabios-url" type="url" placeholder="https://your-cdn.example.com/v86/vgabios.bin" autocomplete="off">
+          </div>
+          <div>
+            <label for="state-url">Arch 状态快照（initial_state）地址</label>
+            <input id="state-url" type="url" placeholder="https://your-cdn.example.com/arch/arch_state.bin.zst" autocomplete="off">
+          </div>
+          <div>
+            <label for="fs-json-url">Arch 9p 索引（filesystem basefs）地址</label>
+            <input id="fs-json-url" type="url" placeholder="https://your-cdn.example.com/arch/fs.json" autocomplete="off">
+          </div>
+        </div>
+        <label for="fs-base-url">Arch 9p 文件目录（filesystem baseurl）</label>
+        <input id="fs-base-url" type="url" placeholder="https://your-cdn.example.com/arch/files/" autocomplete="off">
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="domain">Domain</label>
+          <input id="domain" name="domain" type="text" placeholder="example.com" autocomplete="off">
+        </div>
+        <div>
+          <label for="tunnel-token">Tunnel Token</label>
+          <input id="tunnel-token" name="tunnel-token" type="password" placeholder="仅在本地浏览器中输入" autocomplete="off">
+        </div>
+      </div>
+      <p class="note">提示：Domain 与 Tunnel Token 仅在本地浏览器内存中使用，不会保存到仓库，也不会上传。</p>
+
+      <div class="btn-row">
+        <button id="load-v86" type="submit">加载 Arch 系统</button>
+        <button id="toggle-copy-section" type="button" class="secondary">展开 / 隐藏节点配置</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="v86-progress" hidden aria-live="polite">
+    <h2>启动状态</h2>
+    <div id="status-banner" class="banner info">准备启动……</div>
+    <ol>
+      <li id="step-container">加载 v86 运行容器</li>
+      <li id="step-boot">下载镜像并启动 Arch Linux</li>
+      <li id="step-network">配置 virtio-net 联网（./networking.sh）</li>
+      <li id="step-ready">已就绪</li>
+    </ol>
+
+    <div id="iframe-manual-panel" hidden>
+      <div class="banner warn">
+        当前使用 <code>copy.sh/v86</code> 跨域 iframe：父页面无法读取 iframe 内部的镜像下载进度或终端输出。请观察下方终端，等待 Arch 出现命令提示符后执行以下命令，再点击“确认已启动就绪”。
+      </div>
+      <div class="cmd-list">
+        <div class="cmd-item">
+          <code>./networking.sh</code>
+          <button type="button" class="secondary copy-cmd" data-cmd="./networking.sh">复制</button>
+        </div>
+        <div class="cmd-item">
+          <code>curl http://api.ipify.org</code>
+          <button type="button" class="secondary copy-cmd" data-cmd="curl http://api.ipify.org">复制</button>
+        </div>
+      </div>
+      <p class="note">注意：<code>relay_url=fetch</code> 仅转发 HTTP（80）请求到浏览器 <code>fetch()</code>，直接连接 443/HTTPS 会被拒绝；用 <code>curl http://api.ipify.org</code> 可验证虚拟机与当前浏览器出口 IP 是否一致。</p>
+      <div class="btn-row">
+        <button id="confirm-booted" type="button" class="success">我已确认 Arch 启动并联网完成</button>
+      </div>
+    </div>
+
+    <div id="selfhost-console-panel" hidden>
+      <div class="btn-row">
+        <button id="send-networking" type="button" class="secondary" disabled>发送 ./networking.sh</button>
+        <button id="send-check-ip" type="button" class="secondary" disabled>发送 curl http://api.ipify.org</button>
+      </div>
+      <details open>
+        <summary>串口输出日志（serial0，用于真实启动检测）</summary>
+        <pre id="serial-log"></pre>
+      </details>
+    </div>
+  </section>
+
+  <section id="copy-node-section" hidden>
+    <h2>复制节点配置</h2>
+    <p class="note">节点配置仅根据上方在本地输入的 Domain 与 Tunnel Token 生成，不会保存到仓库。</p>
+    <div class="btn-row">
+      <button id="copy-node" type="button">复制节点配置</button>
+    </div>
+    <p id="copy-status" class="note" aria-live="polite"></p>
+  </section>
+
+  <iframe id="v86-iframe" title="Arch Linux (copy.sh/v86)" src="about:blank" hidden></iframe>
+  <div id="v86-screen-container" hidden>
+    <div></div>
+    <canvas style="display: none;"></canvas>
+  </div>
+
+  <p class="note" style="margin-top: 24px;">
+    <a href="arch-cftbox/README.md">查看 arch-cftbox 说明 (README.md)</a>
+  </p>
 </main>
+
 <script>
-async function fetchIp() {
-  var ipElement = document.getElementById('current-ip');
-  ipElement.textContent = '正在获取……';
-  try {
-    var response = await fetch('https://api.ipify.org?format=json');
-    if (!response.ok) { throw new Error('请求失败'); }
-    var data = await response.json();
-    ipElement.textContent = data.ip || '未获取到 IP';
-  } catch (error) {
-    ipElement.textContent = '获取失败，请点击“刷新 IP”重试。';
+(function () {
+  var V86_IFRAME_URL = 'https://copy.sh/v86/?profile=archlinux&relay_url=fetch&net_device_type=virtio';
+  var emulator = null;
+  var serialBuffer = '';
+  var bootDetected = false;
+  var networkDetected = false;
+  var hostIpValue = '';
+
+  var els = {
+    currentIp: document.getElementById('current-ip'),
+    guestIpWrap: document.getElementById('guest-ip-wrap'),
+    guestIp: document.getElementById('guest-ip'),
+    refreshIp: document.getElementById('refresh-ip'),
+    form: document.getElementById('v86-form'),
+    cardIframe: document.getElementById('card-iframe'),
+    cardSelfhost: document.getElementById('card-selfhost'),
+    selfhostFields: document.getElementById('selfhost-fields'),
+    progress: document.getElementById('v86-progress'),
+    statusBanner: document.getElementById('status-banner'),
+    iframeManualPanel: document.getElementById('iframe-manual-panel'),
+    selfhostConsolePanel: document.getElementById('selfhost-console-panel'),
+    confirmBooted: document.getElementById('confirm-booted'),
+    sendNetworking: document.getElementById('send-networking'),
+    sendCheckIp: document.getElementById('send-check-ip'),
+    serialLog: document.getElementById('serial-log'),
+    iframe: document.getElementById('v86-iframe'),
+    screenContainer: document.getElementById('v86-screen-container'),
+    copySection: document.getElementById('copy-node-section'),
+    toggleCopySection: document.getElementById('toggle-copy-section'),
+    copyNodeBtn: document.getElementById('copy-node'),
+    copyStatus: document.getElementById('copy-status'),
+    domain: document.getElementById('domain'),
+    token: document.getElementById('tunnel-token')
+  };
+
+  function getSelectedMode() {
+    var checked = document.querySelector('input[name="v86-mode"]:checked');
+    return checked ? checked.value : 'iframe';
   }
-}
-document.getElementById('refresh-ip').addEventListener('click', fetchIp);
-fetchIp();
-var progressTimers = [];
-function setStep(id, state) {
-  var step = document.getElementById(id);
-  step.classList.remove('active', 'done');
-  if (state) { step.classList.add(state); }
-}
-function clearProgressTimers() {
-  progressTimers.forEach(function (timer) { clearTimeout(timer); });
-  progressTimers = [];
-}
-function showReady() {
-  setStep('step-starting', 'done');
-  setStep('step-booting', 'done');
-  setStep('step-networking', 'done');
-  setStep('step-ready', 'done');
-  document.getElementById('status').textContent = 'Arch 系统已就绪。';
-  document.getElementById('copy-node-section').hidden = false;
-}
-var v86Frame = document.getElementById('v86');
-v86Frame.addEventListener('load', function () {
-  if (v86Frame.src.indexOf('copy.sh/v86') === -1) { return; }
-  setStep('step-starting', 'done');
-  setStep('step-booting', 'active');
-  document.getElementById('status').textContent = '正在启动系统……';
-  clearProgressTimers();
-  progressTimers.push(setTimeout(function () {
-    setStep('step-booting', 'done');
-    setStep('step-networking', 'active');
-    document.getElementById('status').textContent = '正在联网……';
-  }, 3000));
-  progressTimers.push(setTimeout(showReady, 6000));
-});
-document.getElementById('v86-form').addEventListener('submit', function (event) {
-  event.preventDefault();
-  clearProgressTimers();
-  document.getElementById('copy-node-section').hidden = true;
-  document.getElementById('copy-status').textContent = '';
-  document.getElementById('v86-progress').hidden = false;
-  setStep('step-starting', 'active');
-  setStep('step-booting', null);
-  setStep('step-networking', null);
-  setStep('step-ready', null);
-  document.getElementById('status').textContent = '正在启动……';
-  v86Frame.src = 'https://copy.sh/v86/?profile=archlinux&relay_url=fetch&net_device_type=virtio';
-  v86Frame.hidden = false;
-});
-document.getElementById('copy-node').addEventListener('click', async function () {
-  var domain = document.getElementById('domain').value.trim();
-  var token = document.getElementById('tunnel-token').value.trim();
-  var copyStatus = document.getElementById('copy-status');
-  if (!domain || !token) {
-    copyStatus.textContent = '请先在上方输入 Domain 与 Tunnel Token（仅本地输入），再复制节点配置。';
-    return;
+
+  function updateModeUI() {
+    var mode = getSelectedMode();
+    els.cardIframe.classList.toggle('selected', mode === 'iframe');
+    els.cardSelfhost.classList.toggle('selected', mode === 'selfhost');
+    els.selfhostFields.hidden = (mode !== 'selfhost');
   }
-  var nodeConfig = JSON.stringify({ domain: domain, tunnel_token: token }, null, 2);
-  try {
-    await navigator.clipboard.writeText(nodeConfig);
-    copyStatus.textContent = '已复制节点配置。';
-  } catch (error) {
-    var textarea = document.createElement('textarea');
-    textarea.value = nodeConfig;
-    document.body.appendChild(textarea);
-    textarea.select();
+
+  document.querySelectorAll('input[name="v86-mode"]').forEach(function (radio) {
+    radio.addEventListener('change', updateModeUI);
+  });
+
+  function setStep(id, state, suffix) {
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    if (!el.dataset.baseText) { el.dataset.baseText = el.textContent; }
+    el.classList.remove('active', 'waiting', 'done', 'error');
+    if (state) { el.classList.add(state); }
+    el.textContent = suffix ? (el.dataset.baseText + ' — ' + suffix) : el.dataset.baseText;
+  }
+
+  function setBanner(type, text) {
+    els.statusBanner.className = 'banner ' + type;
+    els.statusBanner.textContent = text;
+  }
+
+  function resetSteps() {
+    setStep('step-container', null, '');
+    setStep('step-boot', null, '');
+    setStep('step-network', null, '');
+    setStep('step-ready', null, '');
+  }
+
+  async function copyText(text) {
     try {
-      document.execCommand('copy');
-      copyStatus.textContent = '已复制节点配置。';
-    } catch (copyError) {
-      copyStatus.textContent = '复制失败，请重试。';
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      var textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(textarea);
+      return ok;
     }
-    document.body.removeChild(textarea);
   }
-});
+
+  async function fetchIp() {
+    els.currentIp.textContent = '正在获取……';
+    try {
+      var res = await fetch('https://api.ipify.org?format=json');
+      if (!res.ok) { throw new Error('HTTP ' + res.status); }
+      var data = await res.json();
+      hostIpValue = data.ip || '';
+      els.currentIp.textContent = hostIpValue || '未获取到 IP';
+    } catch (error) {
+      hostIpValue = '';
+      els.currentIp.textContent = '获取失败，请点击“刷新 IP”重试';
+    }
+  }
+
+  els.refreshIp.addEventListener('click', fetchIp);
+  fetchIp();
+
+  els.toggleCopySection.addEventListener('click', function () {
+    els.copySection.hidden = !els.copySection.hidden;
+  });
+
+  document.querySelectorAll('.copy-cmd').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      var cmd = btn.getAttribute('data-cmd') || '';
+      var ok = await copyText(cmd);
+      var old = btn.textContent;
+      btn.textContent = ok ? '已复制' : '失败';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    });
+  });
+
+  // 托管 iframe 模式：只报告真实的 iframe 加载，绝不用定时器假装“已就绪”
+  els.iframe.addEventListener('load', function () {
+    if (els.iframe.src.indexOf('copy.sh/v86') === -1) { return; }
+    setStep('step-container', 'done', 'copy.sh/v86 页面已加载');
+    setStep('step-boot', 'waiting', '请在下方终端等待镜像下载并启动完成');
+    setStep('step-network', 'waiting', '启动后在终端运行 ./networking.sh');
+    setStep('step-ready', null, '等待手动确认');
+    setBanner('warn', 'v86 容器已加载，镜像可能仍在下载或启动中。请在下方终端确认 Arch 启动并运行 ./networking.sh 后，点击确认按钮。');
+    els.iframeManualPanel.hidden = false;
+  });
+
+  els.confirmBooted.addEventListener('click', function () {
+    setStep('step-container', 'done', '已加载');
+    setStep('step-boot', 'done', '用户已确认启动');
+    setStep('step-network', 'done', '用户已确认联网');
+    setStep('step-ready', 'done', '已就绪');
+    setBanner('ok', '已确认 Arch 系统启动并联网就绪。');
+    els.copySection.hidden = false;
+  });
+
+  function loadScriptOnce(url) {
+    return new Promise(function (resolve, reject) {
+      if (window.V86) { resolve(); return; }
+      var script = document.createElement('script');
+      script.src = url;
+      script.async = true;
+      script.onload = function () {
+        if (window.V86) { resolve(); }
+        else { reject(new Error('脚本已加载，但未找到全局 V86 构造函数')); }
+      };
+      script.onerror = function () { reject(new Error('无法加载 libv86.js：' + url)); };
+      document.head.appendChild(script);
+    });
+  }
+
+  function stopSelfhostEmulator() {
+    if (emulator && typeof emulator.destroy === 'function') {
+      try { emulator.destroy(); } catch (e) {}
+    }
+    emulator = null;
+    serialBuffer = '';
+    bootDetected = false;
+    networkDetected = false;
+    els.serialLog.textContent = '';
+    els.sendNetworking.disabled = true;
+    els.sendCheckIp.disabled = true;
+  }
+
+  function handleSerialByte(byte) {
+    var ch = String.fromCharCode(byte);
+    serialBuffer += ch;
+    if (serialBuffer.length > 8000) {
+      serialBuffer = serialBuffer.slice(-8000);
+    }
+    els.serialLog.textContent = serialBuffer;
+    els.serialLog.scrollTop = els.serialLog.scrollHeight;
+
+    // 真实检测 Arch Shell 提示符（例如 root@localhost:~# 或 [root@arch ...] # ）
+    if (!bootDetected && /(?:root@[^\n]*[#\$]|~#\s|archlinux login:)/i.test(serialBuffer.slice(-300))) {
+      bootDetected = true;
+      setStep('step-boot', 'done', '串口已检测到 Arch 提示符');
+      setStep('step-network', 'active', '正在自动执行 ./networking.sh');
+      setBanner('info', '已真实检测到 Arch 启动完成，正在执行 ./networking.sh 配置 virtio-net……');
+      els.sendNetworking.disabled = false;
+      els.sendCheckIp.disabled = false;
+      if (emulator && typeof emulator.serial0_send === 'function') {
+        emulator.serial0_send('./networking.sh && echo "__ARCH_NET_OK__" && curl -s http://api.ipify.org && echo "__ARCH_IP_END__"\n');
+      }
+    }
+
+    // 真实检测联网完成与出口 IP
+    if (bootDetected && !networkDetected && serialBuffer.indexOf('__ARCH_NET_OK__') !== -1) {
+      networkDetected = true;
+      setStep('step-network', 'done', 'virtio-net 联网完成');
+      setStep('step-ready', 'done', '已就绪（真实检测）');
+      setBanner('ok', '已真实检测到 Arch 启动并完成联网。');
+      els.copySection.hidden = false;
+    }
+
+    var ipMatch = serialBuffer.match(/__ARCH_NET_OK__\s*([0-9]{1,3}(?:\.[0-9]{1,3}){3})\s*__ARCH_IP_END__/);
+    if (ipMatch && ipMatch[1]) {
+      els.guestIpWrap.hidden = false;
+      var same = hostIpValue && (ipMatch[1] === hostIpValue);
+      els.guestIp.textContent = ipMatch[1] + (same ? '（与宿主机一致）' : '');
+    }
+  }
+
+  async function startSelfhostMode() {
+    var libUrl = document.getElementById('libv86-url').value.trim();
+    var wasmUrl = document.getElementById('wasm-url').value.trim();
+    var biosUrl = document.getElementById('bios-url').value.trim();
+    var vgabiosUrl = document.getElementById('vgabios-url').value.trim();
+    var stateUrl = document.getElementById('state-url').value.trim();
+    var fsJsonUrl = document.getElementById('fs-json-url').value.trim();
+    var fsBaseUrl = document.getElementById('fs-base-url').value.trim();
+
+    if (!libUrl || !wasmUrl || !biosUrl || !vgabiosUrl || !stateUrl || !fsJsonUrl || !fsBaseUrl) {
+      setBanner('err', '自托管模式需要填写完整的 libv86.js、WASM、BIOS 与 Arch 镜像资源地址。');
+      setStep('step-container', 'error', '缺少资源地址');
+      return;
+    }
+
+    els.iframe.hidden = true;
+    els.iframe.src = 'about:blank';
+    els.iframeManualPanel.hidden = true;
+    els.selfhostConsolePanel.hidden = false;
+    els.screenContainer.hidden = false;
+
+    setStep('step-container', 'active', '正在加载 libv86.js');
+    setBanner('info', '正在加载 libv86.js 与镜像资源……');
+
+    try {
+      await loadScriptOnce(libUrl);
+      setStep('step-container', 'done', 'libv86.js 已加载');
+      setStep('step-boot', 'active', '正在下载 Arch 状态与文件系统镜像');
+
+      emulator = new window.V86({
+        wasm_path: wasmUrl,
+        memory_size: 512 * 1024 * 1024,
+        vga_memory_size: 8 * 1024 * 1024,
+        screen_container: els.screenContainer,
+        bios: { url: biosUrl },
+        vga_bios: { url: vgabiosUrl },
+        initial_state: { url: stateUrl },
+        filesystem: { basefs: fsJsonUrl, baseurl: fsBaseUrl },
+        net_device: { type: 'virtio', relay_url: 'fetch' },
+        autostart: true
+      });
+
+      emulator.add_listener('emulator-ready', function () {
+        setStep('step-boot', 'active', '镜像已加载，正在等待串口提示符');
+        setBanner('info', '模拟器与镜像加载完成，正在监听串口输出确认 Arch 就绪……');
+        // 主动发送一次换行，触发已恢复快照的 shell 重新输出提示符
+        setTimeout(function () {
+          if (!bootDetected && emulator && typeof emulator.serial0_send === 'function') {
+            emulator.serial0_send('\n');
+          }
+        }, 1200);
+      });
+
+      emulator.add_listener('serial0-output-byte', handleSerialByte);
+    } catch (err) {
+      setStep('step-container', 'error', '初始化失败');
+      setBanner('err', '自托管 v86 启动失败：' + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  els.sendNetworking.addEventListener('click', function () {
+    if (emulator && typeof emulator.serial0_send === 'function') {
+      emulator.serial0_send('./networking.sh\n');
+    }
+  });
+
+  els.sendCheckIp.addEventListener('click', function () {
+    if (emulator && typeof emulator.serial0_send === 'function') {
+      emulator.serial0_send('curl -s http://api.ipify.org; echo ""\n');
+    }
+  });
+
+  els.form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    stopSelfhostEmulator();
+    resetSteps();
+    els.copyStatus.textContent = '';
+    els.guestIpWrap.hidden = true;
+    els.progress.hidden = false;
+
+    if (getSelectedMode() === 'selfhost') {
+      startSelfhostMode();
+      return;
+    }
+
+    // 托管 iframe 模式
+    els.screenContainer.hidden = true;
+    els.selfhostConsolePanel.hidden = true;
+    els.iframeManualPanel.hidden = true;
+    els.copySection.hidden = true;
+
+    setStep('step-container', 'active', '正在加载 copy.sh/v86');
+    setBanner('info', '正在加载 copy.sh/v86 窗口……');
+    els.iframe.hidden = false;
+    els.iframe.src = V86_IFRAME_URL;
+  });
+
+  els.copyNodeBtn.addEventListener('click', async function () {
+    var domain = els.domain.value.trim();
+    var token = els.token.value.trim();
+    if (!domain || !token) {
+      els.copyStatus.textContent = '请先在上方输入 Domain 与 Tunnel Token（仅本地输入），再复制节点配置。';
+      return;
+    }
+    var nodeConfig = JSON.stringify({ domain: domain, tunnel_token: token }, null, 2);
+    var ok = await copyText(nodeConfig);
+    els.copyStatus.textContent = ok ? '已复制节点配置。' : '复制失败，请重试。';
+  });
+})();
 </script>
 </body>
 </html>
